@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Master - 수학 문제 해결사</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- MathJax CDN for LaTeX rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(99, 102, 241, 0.2);
+            border-top-color: #6366f1;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .pulse-glow {
+            animation: pulseGlow 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseGlow {
+            0%,100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .answer-card {
+            background: linear-gradient(145deg, #1e293b, #1a2332);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .answer-card:hover {
+            border-color: #6366f1;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.1);
+        }
+
+        .file-input-label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #1e293b;
+            border: 2px dashed #475569;
+            color: #94a3b8;
+            transition: all 0.3s ease;
+        }
+        .file-input-label:hover {
+            border-color: #6366f1;
+            color: #a5b4fc;
+            background: #1a2332;
+        }
+        .file-input-label.has-file {
+            border-color: #22c55e;
+            color: #22c55e;
+            background: rgba(34, 197, 94, 0.1);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .typing-dots { display: inline-flex; gap: 4px; }
+        .typing-dots span {
+            width: 8px; height: 8px; background: #6366f1; border-radius: 50%;
+            animation: bounce 1.4s ease-in-out infinite;
+        }
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes bounce {
+            0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+        .clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+        mjx-container {
+            margin: 0.5em 0 !important;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 4px 0;
+        }
+
+        @media (max-width: 640px) {
+            .container { padding-left: 12px; padding-right: 12px; }
+            .submit-btn { padding: 10px 20px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body class="dark">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="border-b border-gray-800 bg-[#0f172a]/80 backdrop-blur-md sticky top-0 z-50">
+            <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-brand-500/20">M</div>
+                    <div>
+                        <h1 class="text-xl font-bold text-white tracking-tight">Math Master</h1>
+                        <p class="text-xs text-gray-400">AI 수학 문제 해결사</p>
+                    </div>
+                </div>
+                <button onclick="clearAll()" class="clear-btn" id="clearBtn" style="display:none;">✕ 대화 지우기</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 max-w-4xl mx-auto w-full px-4 py-6">
+            <!-- Chat Container -->
+            <div id="chatContainer" class="space-y-6 mb-8">
+                <!-- Welcome Message -->
+                <div class="answer-card p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-lg">🤖</div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-medium text-brand-400 mb-2">Math Master Assistant</p>
+                            <div class="text-gray-300 leading-relaxed">
+                                <p class="mb-2">안녕하세요! 👋 <strong class="text-white">Math Master</strong>에 오신 것을 환영합니다.</p>
+                                <p class="mb-2">수학 문제가 있으면 텍스트로 질문하거나, 문제집 사진을 찍어 업로드해 주세요.</p>
+                                <p class="text-sm text-gray-500">✨ Gemini AI가 3단계 힌트, 2가지 풀이법, 그리고 유사 문제까지 제공합니다.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingIndicator" class="hidden">
+                <div class="answer-card p-6">
+                    <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 pulse-glow">🧠</div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="spinner"></div>
+                                <div>
+                                    <p class="text-sm font-medium text-brand-400">Gemini가 문제를 분석 중입니다...</p>
+                                    <p class="text-xs text-gray-500">잠시만 기다려 주세요</p>
+                                </div>
+                            </div>
+                            <div class="typing-dots"><span></span><span></span><span></span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="errorAlert" class="hidden mb-6">
+                <div class="bg-red-900/30 border border-red-800 rounded-xl p-4 flex items-start gap-3">
+                    <span class="text-red-400 text-xl flex-shrink-0">⚠️</span>
+                    <div class="flex-1"><p id="errorMessage" class="text-red-300 text-sm"></p></div>
+                    <button onclick="document.getElementById('errorAlert').classList.add('hidden')" class="text-red-400 hover:text-red-300 flex-shrink-0">✕</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Input Area (Fixed Bottom) -->
+        <div class="border-t border-gray-800 bg-[#0f172a]/95 backdrop-blur-md sticky bottom-0">
+            <div class="max-w-4xl mx-auto px-4 py-4">
+                <form id="solveForm" class="space-y-3">
+                    <div class="relative">
+                        <textarea id="queryInput" rows="2"
+                            class="w-full bg-[#1e293b] border border-gray-700 rounded-xl px-4 py-3 pr-12 text-gray-200 placeholder-gray-500 focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all resize-none"
+                            placeholder="수학 문제를 입력하세요... (예: x² - 5x + 6 = 0을 풀어주세요)"
+                            style="min-height: 48px;"></textarea>
+                        <div class="absolute right-3 bottom-3 flex gap-2">
+                            <label for="imageInput" class="cursor-pointer text-gray-400 hover:text-brand-400 transition-colors" title="이미지 업로드">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                </svg>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <input type="file" id="imageInput" accept="image/*" class="hidden">
+                        <label for="imageInput" class="file-input-label flex-1 min-w-[200px]" id="fileLabel">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span id="fileText">문제집 사진 업로드</span>
+                        </label>
+                        <button type="submit" id="submitBtn" class="submit-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                            문제 풀기
+                        </button>
+                    </div>
+
+                    <div id="imagePreview" class="hidden">
+                        <div class="relative inline-block">
+                            <img id="previewImg" class="max-h-48 rounded-xl border border-gray-700" alt="업로드 이미지 미리보기">
+                            <button type="button" onclick="removeImage()" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm hover:bg-red-500 transition-colors shadow-lg">✕</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ──────────────────────────────────────────────
+        // DOM Elements
+        // ──────────────────────────────────────────────
+        const form = document.getElementById('solveForm');
+        const queryInput = document.getElementById('queryInput');
+        const imageInput = document.getElementById('imageInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const chatContainer = document.getElementById('chatContainer');
+        const errorAlert = document.getElementById('errorAlert');
+        const errorMessage = document.getElementById('errorMessage');
+        const fileLabel = document.getElementById('fileLabel');
+        const fileText = document.getElementById('fileText');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const clearBtn = document.getElementById('clearBtn');
+
+        let selectedFile = null;
+
+        // ──────────────────────────────────────────────
+        // Image Upload
+        // ──────────────────────────────────────────────
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                fileLabel.classList.add('has-file');
+                fileText.textContent = file.name.length > 20 ? file.name.substring(0, 20) + '...' : file.name;
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    previewImg.src = ev.target.result;
+                    imagePreview.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function removeImage() {
+            selectedFile = null;
+            imageInput.value = '';
+            fileLabel.classList.remove('has-file');
+            fileText.textContent = '문제집 사진 업로드';
+            imagePreview.classList.add('hidden');
+            previewImg.src = '';
+        }
+
+        // ──────────────────────────────────────────────
+        // Clear Chat
+        // ──────────────────────────────────────────────
+        function clearAll() {
+            const msgs = chatContainer.querySelectorAll('.user-message, .answer-card:not(:first-child)');
+            msgs.forEach(function(el) { el.remove(); });
+            clearBtn.style.display = 'none';
+            errorAlert.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ──────────────────────────────────────────────
+        // MathJax Re-render
+        // ──────────────────────────────────────────────
+        function reRenderMath() {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise().catch(function(err) {
+                    console.warn('MathJax re-render error:', err);
+                });
+            }
+        }
+
+        // ──────────────────────────────────────────────
+        // Format answer (markdown-like to HTML)
+        // ──────────────────────────────────────────────
+        function escapeHtml(str) {
+            return str
+                .replace(/\x26/g, '\x26amp;')
+                .replace(/\x3C/g, '\x26lt;')
+                .replace(/\x3E/g, '\x26gt;');
+        }
+
+        function formatAnswer(text) {
+            var html = escapeHtml(text);
+
+            html = html.replace(/### (.+)/g, '<h3 class="text-lg font-bold text-brand-300 mt-5 mb-3">$1</h3>');
+            html = html.replace(/## (.+)/g, '<h2 class="text-xl font-bold text-brand-200 mt-6 mb-3">$1</h2>');
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong class="text-white">$1</strong>');
+            html = html.replace(/^\s*\*\s(.+)/gm, '<li class="ml-4 text-gray-300 mb-1">$1</li>');
+            html = html.replace(/(<li.*<\/li>\n?)+/g, '<ul class="space-y-1 my-2">$&</ul>');
+            html = html.replace(/^(\d+)\.\s(.+)/gm, '<li class="ml-4 text-gray-300 mb-1 list-decimal">$2</li>');
+            html = html.replace(/---+/g, '<hr class="my-4 border-gray-700">');
+            html = html.replace(/\n\n/g, '</p><p class="mb-3 text-gray-300 leading-relaxed">');
+            html = html.replace(/\n/g, '<br>');
+
+            if (html.charAt(0) !== '<') {
+                html = '<p class="mb-3 text-gray-300 leading-relaxed">' + html + '</p>';
+            }
+            return html;
+        }
+
+        // ──────────────────────────────────────────────
+        // Add message to chat
+        // ──────────────────────────────────────────────
+        function addMessage(role, content, imageData) {
+            var div = document.createElement('div');
+            if (role === 'user') {
+                div.className = 'user-message flex items-start gap-3 justify-end mb-4';
+                div.innerHTML =
+                    '<div class="bg-brand-900/40 border border-brand-800/50 rounded-2xl rounded-br-sm px-5 py-3 max-w-[80%]">' +
+                    '<p class="text-sm text-brand-300 mb-1 font-medium">질문</p>' +
+                    (imageData ? '<img src="' + imageData + '" class="max-h-40 rounded-lg mb-2 border border-gray-700">' : '') +
+                    '<p class="text-gray-200">' + content + '</p></div>' +
+                    '<div class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">나</div>';
+            } else {
+                div.className = 'answer-card p-6';
+                div.innerHTML =
+                    '<div class="flex items-start gap-4">' +
+                    '<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-lg">🤖</div>' +
+                    '<div class="flex-1 min-w-0">' +
+                    '<p class="text-sm font-medium text-brand-400 mb-2">Math Master Assistant</p>' +
+                    '<div class="answer-content text-gray-300 leading-relaxed">' + content + '</div></div></div>';
+            }
+            chatContainer.insertBefore(div, loadingIndicator);
+            clearBtn.style.display = 'block';
+            setTimeout(reRenderMath, 100);
+        }
+
+        // ──────────────────────────────────────────────
+        // Form Submit
+        // ──────────────────────────────────────────────
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            var query = queryInput.value.trim();
+            if (!query && !selectedFile) {
+                showError('질문을 입력하거나 이미지를 업로드해 주세요.');
+                return;
+            }
+            var userContent = query || '(이미지 업로드)';
+            var imageDataUrl = previewImg.src || null;
+            addMessage('user', userContent, imageDataUrl && imageDataUrl.indexOf('data:') === 0 ? imageDataUrl : null);
+
+            loadingIndicator.classList.remove('hidden');
+            submitBtn.disabled = true;
+            errorAlert.classList.add('hidden');
+
+            var formData = new FormData();
+            if (query) formData.append('query', query);
+            if (selectedFile) formData.append('image', selectedFile);
+
+            try {
+                var response = await fetch('/api/solve', { method: 'POST', body: formData });
+                var data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || ('서버 오류 (' + response.status + ')'));
+                }
+                var formatted = formatAnswer(data.answer);
+                addMessage('assistant', formatted);
+                queryInput.value = '';
+                removeImage();
+                setTimeout(function() {
+                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+                }, 100);
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loadingIndicator.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ──────────────────────────────────────────────
+        // Error display
+        // ──────────────────────────────────────────────
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorAlert.classList.remove('hidden');
+            setTimeout(function() { errorAlert.classList.add('hidden'); }, 8000);
+        }
+
+        // ──────────────────────────────────────────────
+        // Enter to submit (Shift+Enter for newline)
+        // ──────────────────────────────────────────────
+        queryInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                form.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() { reRenderMath(); });
+    </script>
+</body>
+</html>
