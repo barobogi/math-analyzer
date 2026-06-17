@@ -34,5 +34,5 @@ class Config:
         headers["x-goog-api-key"] = api_key
         return headers
 
-    # Database
-    DB_PATH = Path(__file__).parent.parent / "src" / "math_knowledge.db"
+    # Database: /tmp is the only writable path on Vercel serverless
+    DB_PATH = Path(os.getenv("DB_PATH", str(Path(__file__).parent.parent / "src" / "math_knowledge.db")))
