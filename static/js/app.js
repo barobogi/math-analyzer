@@ -233,46 +233,39 @@
     }
 
     // ── Post-request action (사후 요청: 힌트만/풀이법만/유사문제만) ──
-    window.requestMore = function (section) {
+    window.requestMore = async function (section) {
         if (!lastQuery) {
             showError('이전 질문이 없습니다. 먼저 문제를 입력해 주세요.');
             return;
         }
-        // 즉시 해당 섹션만 요청
-        var sections = section; // 'hints' or 'solutions' or 'similar'
-        var difficulty = lastDifficulty;
-        var query = lastQuery;
 
-        // UI 업데이트
         submitBtn.disabled = true;
         loadingIndicator.classList.remove('hidden');
         errorAlert.classList.add('hidden');
 
         var formData = new FormData();
-        formData.append('query', query);
-        formData.append('sections', sections);
-        formData.append('difficulty', difficulty);
+        formData.append('query', lastQuery);
+        formData.append('sections', section);
+        formData.append('difficulty', lastDifficulty);
 
-        fetch('/api/solve', { method: 'POST', body: formData })
-            .then(function (res) { return res.json(); })
-            .then(function (data) {
-                if (!res.ok) throw new Error(data.error || ('서버 오류 (' + res.status + ')'));
-                var formatted = formatAnswer(data.answer);
-                addMessage('assistant', '**[추가 요청: ' + section + ']**<br>' + formatted);
-                if (data.debug && Object.keys(data.debug).length > 0) {
-                    showDebug(data.debug);
-                }
-                setTimeout(function () {
-                    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
-                }, 100);
-            })
-            .catch(function (err) {
-                showError(err.message);
-            })
-            .finally(function () {
-                loadingIndicator.classList.add('hidden');
-                submitBtn.disabled = false;
-            });
+        try {
+            var res = await fetch('/api/solve', { method: 'POST', body: formData });
+            var data = await res.json();
+            if (!res.ok) throw new Error(data.error || ('서버 오류 (' + res.status + ')'));
+            var formatted = formatAnswer(data.answer);
+            addMessage('assistant', '**[추가 요청: ' + section + ']**<br>' + formatted);
+            if (data.debug && Object.keys(data.debug).length > 0) {
+                showDebug(data.debug);
+            }
+            setTimeout(function () {
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }, 100);
+        } catch (err) {
+            showError(err.message);
+        } finally {
+            loadingIndicator.classList.add('hidden');
+            submitBtn.disabled = false;
+        }
     };
 
     // ── Update apply tag ──

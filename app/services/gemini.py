@@ -132,15 +132,15 @@ def call_gemini_with_text(text: str, context: list = None,
     try:
         url = Config.get_gemini_url()
         headers = Config.get_gemini_headers()
-        print(f"   [DEBUG] Gemini API 호출 시작... (섹션: {selected_sections}, 난이도: {difficulty})")
+        print(f"   [DEBUG] Gemini API call start (sections: {selected_sections}, difficulty: {difficulty})")
         resp = requests.post(url, json=payload, headers=headers, timeout=60)
         if resp.status_code == 429:
-            print("   ⚠️ Gemini API 429 할당량 초과 → fallback 응답")
+            print("   [WARN] Gemini API 429 quota exceeded -> fallback")
             debug["status"] = "fallback_429"
             debug["is_fallback"] = True
             return {"text": _build_fallback_response(text, context), "debug": debug}
         if resp.status_code == 503:
-            print("   ⚠️ Gemini API 503 서비스 불가 → fallback 응답")
+            print("   [WARN] Gemini API 503 unavailable -> fallback")
             debug["status"] = "fallback_503"
             debug["is_fallback"] = True
             return {"text": _build_fallback_response(text, context), "debug": debug}
@@ -162,15 +162,15 @@ def call_gemini_with_text(text: str, context: list = None,
         debug["dollar_pairs_converted"] = dollar_count
 
         print(f"   [DEBUG] finishReason={finish_reason}")
-        print(f"   [DEBUG] 응답 길이: {len(raw)}자")
-        print(f"   [DEBUG] $변환: {dollar_count}쌍 → \\(...\\)")
-        print(f"   [DEBUG] 섹션 포함: {selected_sections}")
+        print(f"   [DEBUG] response length: {len(raw)}")
+        print(f"   [DEBUG] dollar pairs converted: {dollar_count}")
+        print(f"   [DEBUG] sections: {selected_sections}")
 
         return {"text": converted, "debug": debug}
 
     except requests.exceptions.RequestException as e:
         if "429" in str(e) or "503" in str(e):
-            print(f"   ⚠️ Gemini API 서비스 오류 → fallback 응답")
+            print(f"   [WARN] Gemini API service error -> fallback")
             debug["status"] = "fallback_503"
             debug["is_fallback"] = True
             return {"text": _build_fallback_response(text, context), "debug": debug}
@@ -235,12 +235,12 @@ def call_gemini_with_image(image_bytes: bytes, text: str = "") -> str:
         headers = Config.get_gemini_headers()
         resp = requests.post(url, json=payload, headers=headers, timeout=60)
         if resp.status_code == 429:
-            print("   ⚠️ Gemini Vision API 429 할당량 초과 → fallback 응답")
+            print("   [WARN] Gemini Vision API 429 quota exceeded -> fallback")
             debug["status"] = "fallback_429"
             debug["is_fallback"] = True
             return _build_fallback_response(text), debug
         if resp.status_code == 503:
-            print("   ⚠️ Gemini Vision API 503 서비스 불가 → fallback 응답")
+            print("   [WARN] Gemini Vision API 503 unavailable -> fallback")
             debug["status"] = "fallback_503"
             debug["is_fallback"] = True
             return _build_fallback_response(text), debug
@@ -258,7 +258,7 @@ def call_gemini_with_image(image_bytes: bytes, text: str = "") -> str:
             return f"Gemini Vision API 오류: {json.dumps(data, ensure_ascii=False, indent=2)}", debug
     except requests.exceptions.RequestException as e:
         if "429" in str(e) or "503" in str(e):
-            print("   ⚠️ Gemini Vision API 서비스 오류 → fallback 응답")
+            print("   [WARN] Gemini Vision API service error -> fallback")
             debug["status"] = "fallback_503"
             debug["is_fallback"] = True
             return _build_fallback_response(text), debug
