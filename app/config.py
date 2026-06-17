@@ -25,14 +25,10 @@ class Config:
 
     @staticmethod
     def get_gemini_headers() -> dict:
-        """Gemini API 호출에 필요한 헤더 반환
-        - Gemini API는 API 키를 x-goog-api-key 헤더로 전달 (AIza, AQ 모두 동일)
-        - Authorization: Bearer는 OAuth2 토큰용이므로 사용 불가
-        """
         api_key = os.getenv("GEMINI_API_KEY", "")
-        headers = {"Content-Type": "application/json"}
-        headers["x-goog-api-key"] = api_key
-        return headers
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY 환경 변수가 설정되지 않았습니다.")
+        return {"Content-Type": "application/json", "x-goog-api-key": api_key}
 
     # Database: /tmp is the only writable path on Vercel serverless
     DB_PATH = Path(os.getenv("DB_PATH", str(Path(__file__).parent.parent / "src" / "math_knowledge.db")))
