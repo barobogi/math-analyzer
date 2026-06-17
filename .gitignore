@@ -1,8 +1,56 @@
+# Python
 __pycache__/
-*.pyc
-.env
-venv/
-.venv/
+*.py[cod]
 *.egg-info/
 dist/
 build/
+*.egg
+.venv/
+venv/
+env/
+
+# Environment
+.env
+.env.local
+.flaskenv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# SQLite database
+*.db
+
+# Project specific
+src/math_knowledge.db
+
+# Test
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temp / test files
+r.txt
+resp.json
+resp.txt
+test_api.json
+test_api.py
+test_response.txt
+flask_out.txt
+flask_err.txt
+run.py.bak
+
+# Image/PDF test files
+*.png
+*.jpg
+*.jpeg
+*.pdf
+
+# Old source
+src/app.py

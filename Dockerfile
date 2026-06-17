@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 10000
 
-CMD gunicorn --bind 0.0.0.0:10000 src.app:app
+CMD gunicorn --bind 0.0.0.0:10000 run:app
