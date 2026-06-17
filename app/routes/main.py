@@ -39,7 +39,7 @@ def solve():
         debug_info = {}
         if image_bytes:
             print("   -> Gemini Vision API")
-            gemini_response, debug_info = call_gemini_with_image(image_bytes, text_query)
+            gemini_response, debug_info = call_gemini_with_image(image_bytes, text_query, sections=sections, difficulty=difficulty)
         elif text_query:
             print("   -> Gemini Text API")
             result = call_gemini_with_text(text_query, context, sections=sections, difficulty=difficulty)
